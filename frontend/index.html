@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Crowdfunding DApp</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.10.0/dist/ethers.umd.min.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <h1>Crowdfunding DApp</h1>
+
+  <!-- CONNECT -->
+  <button id="connectBtn">Connect MetaMask</button>
+  <p id="wallet">Not connected</p>
+
+  <hr />
+
+  <!-- PROFILE -->
+  <h2>Your Profile</h2>
+  <p><strong>Address:</strong> <span id="profile-address">-</span></p>
+
+  <p>TK1 balance: <span id="bal-tk1">0</span></p>
+  <p>TK2 balance: <span id="bal-tk2">0</span></p>
+  <p>RT balance: <span id="bal-rt">0</span></p>
+
+  <hr />
+
+  <!-- CREATE PROJECT -->
+  <h2>Create Project</h2>
+
+  <div class="create-form">
+    <input
+      id="titleInput"
+      type="text"
+      placeholder="Project title"
+    />
+
+    <input
+      id="goalInput"
+      type="number"
+      placeholder="Funding goal (RT)"
+    />
+
+    <input
+      id="durationInput"
+      type="number"
+      placeholder="Duration (seconds)"
+    />
+
+    <button id="createBtn">Create</button>
+  </div>
+
+  <hr />
+
+  <!-- PROJECTS -->
+  <h2>Projects</h2>
+  <div id="projects"></div>
+
+  <!-- APP LOGIC -->
+  <script src="app.js"></script>
+
+</body>
+</html>
