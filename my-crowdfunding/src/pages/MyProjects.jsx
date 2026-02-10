@@ -3,15 +3,12 @@ import { ethers, formatUnits } from "ethers";
 import { useBlockchain } from "../context/BlockchainContext";
 import { DEPLOYED_ADDRESSES, CROWDFUNDING_ABI, PRICES } from "../utils/constants";
 
+import { toast } from "react-hot-toast";
+
 export default function MyProjects() {
     const { signer, account } = useBlockchain();
     const [projects, setProjects] = useState([]);
     const [loading, setLoading] = useState(false);
-
-    useEffect(() => {
-        if (!signer) return;
-        loadMyProjects();
-    }, [signer, account]);
 
     const loadMyProjects = async () => {
         setLoading(true);
@@ -38,56 +35,156 @@ export default function MyProjects() {
             setProjects(myProjs);
         } catch (e) {
             console.error(e);
+            toast.error("Failed to load projects");
         }
         setLoading(false);
     };
+
+    useEffect(() => {
+        if (!signer) return;
+        loadMyProjects();
+    }, [signer, account]);
 
     const handleClose = async (id) => {
         try {
             const cf = new ethers.Contract(DEPLOYED_ADDRESSES.CROWDFUNDING, CROWDFUNDING_ABI, signer);
             const tx = await cf.closeProject(id);
+            const toastId = toast.loading("Closing project...");
             await tx.wait();
+            toast.dismiss(toastId);
+            toast.success("Project Closed");
             loadMyProjects();
-        } catch (e) { alert(e.reason || e.message); }
+        } catch (e) { toast.error(e.reason || e.message); }
     };
 
     const handleClaim = async (id, tokenAddr) => {
         try {
             const cf = new ethers.Contract(DEPLOYED_ADDRESSES.CROWDFUNDING, CROWDFUNDING_ABI, signer);
             const tx = await cf.claimFunds(id, tokenAddr);
+            const toastId = toast.loading("Claiming funds...");
             await tx.wait();
-            alert("Funds Claimed!");
+            toast.dismiss(toastId);
+            toast.success("Funds Claimed!");
             loadMyProjects();
-        } catch (e) { alert(e.reason || e.message); }
+        } catch (e) { toast.error(e.reason || e.message); }
+    };
+
+    const getStatusBadge = (status) => {
+        const styles = {
+            1: { bg: 'rgba(34, 197, 94, 0.2)', color: '#4ade80', text: 'Success', border: 'rgba(34, 197, 94, 0.4)' },
+            2: { bg: 'rgba(239, 68, 68, 0.2)', color: '#f87171', text: 'Failed', border: 'rgba(239, 68, 68, 0.4)' },
+            0: { bg: 'rgba(59, 130, 246, 0.2)', color: '#60a5fa', text: 'Open', border: 'rgba(59, 130, 246, 0.4)' }
+        }[status] || { bg: 'gray', color: 'white', text: 'Unknown' };
+
+        return (
+            <span style={{
+                background: styles.bg,
+                color: styles.color,
+                padding: '4px 12px',
+                borderRadius: '20px',
+                fontSize: '0.75rem',
+                fontWeight: '600',
+                border: `1px solid ${styles.border}`,
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em'
+            }}>
+                {styles.text}
+            </span>
+        );
     };
 
     return (
-        <div className="container" style={{ maxWidth: '800px', margin: '0 auto', paddingTop: '20px' }}>
-            <h2>My Projects</h2>
+        <div className="container animate-fade-in" style={{ maxWidth: '1000px', margin: '0 auto', paddingTop: '40px', paddingBottom: '60px' }}>
+            <h2 style={{ fontSize: '2.5rem', marginBottom: '32px' }}>My Projects</h2>
 
             {loading ? <p>Loading projects...</p> : (
-                projects.length === 0 ? <p>No projects found.</p> : (
-                    <div style={{ display: 'grid', gap: '20px' }}>
-                        {projects.map((p) => (
-                            <div key={p.id} className="card" style={{ padding: '20px', border: '1px solid #eee' }}>
-                                <h3>{p.title} (#{p.id})</h3>
-                                <p>Status: <strong>{['Open', 'Success', 'Failed'][p.status]}</strong></p>
-                                <p>Raised Value: ${ethers.formatUnits(p.totalFundedValue, 0)} / Goal: ${ethers.formatUnits(p.minGoal, 0)} - ${ethers.formatUnits(p.maxGoal, 0)}</p>
+                projects.length === 0 ? <div className="glass-panel" style={{ padding: '40px', textAlign: 'center' }}>No projects found.</div> : (
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '24px' }}>
+                        {projects.map(p => {
+                            const raised = parseFloat(formatUnits(p.totalFundedValue, 18));
+                            const min = parseFloat(formatUnits(p.minGoal, 18));
+                            const max = parseFloat(formatUnits(p.maxGoal, 18));
+                            const progress = Math.min((raised / max) * 100, 100);
 
-                                {Number(p.status) === 0 && (
-                                    <button className="btn btn-secondary" onClick={() => handleClose(p.id)}>Close Project</button>
-                                )}
-
-                                {Number(p.status) === 1 && (
-                                    <div style={{ marginTop: '10px' }}>
-                                        <p>Project Successful! Claim Funds:</p>
-                                        <button className="btn btn-primary" onClick={() => handleClaim(p.id, DEPLOYED_ADDRESSES.TK1)}>Claim TK1</button>
-                                        {' '}
-                                        <button className="btn btn-primary" onClick={() => handleClaim(p.id, DEPLOYED_ADDRESSES.TK2)}>Claim TK2</button>
+                            return (
+                                <div key={p.id} className="glass-card" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
+                                        <span style={{ color: '#64748b', fontSize: '0.9rem', mono: true }}>#{p.id}</span>
+                                        {getStatusBadge(p.status)}
                                     </div>
-                                )}
-                            </div>
-                        ))}
+
+                                    <h3 style={{ fontSize: '1.5rem', marginBottom: '8px', lineHeight: '1.3' }}>{p.title}</h3>
+
+                                    <div style={{ marginTop: 'auto' }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.9rem' }}>
+                                            <span style={{ color: '#fff' }}>{raised.toFixed(2)} RT</span>
+                                            <span style={{ color: '#94a3b8' }}>Goal: {max.toFixed(2)} RT</span>
+                                        </div>
+
+                                        <div style={{
+                                            width: '100%',
+                                            height: '6px',
+                                            background: 'rgba(255,255,255,0.1)',
+                                            borderRadius: '3px',
+                                            overflow: 'hidden',
+                                            marginBottom: '20px',
+                                            position: 'relative'
+                                        }}>
+                                            <div style={{
+                                                width: `${progress}%`,
+                                                height: '100%',
+                                                background: 'linear-gradient(90deg, #3b82f6, #8b5cf6)',
+                                                borderRadius: '3px',
+                                                transition: 'width 1s ease-in-out'
+                                            }}></div>
+                                            {/* Min Goal Marker - approximated position */}
+                                            <div style={{
+                                                position: 'absolute',
+                                                left: `${Math.min((min / max) * 100, 100)}%`,
+                                                top: '-2px',
+                                                bottom: '-2px',
+                                                width: '2px',
+                                                background: '#eab308'
+                                            }} title={`Min Goal: $${min}`}></div>
+                                        </div>
+
+                                        <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '16px', marginTop: '16px' }}>
+                                            {Number(p.status) === 0 && (
+                                                <button
+                                                    className="btn btn-secondary"
+                                                    onClick={() => handleClose(p.id)}
+                                                    style={{ width: '100%' }}
+                                                >
+                                                    Close Project Early
+                                                </button>
+                                            )}
+
+                                            {Number(p.status) === 1 && (
+                                                <div style={{ background: 'rgba(34, 197, 94, 0.1)', padding: '16px', borderRadius: '8px', border: '1px solid rgba(34, 197, 94, 0.2)' }}>
+                                                    <p style={{ margin: '0 0 12px 0', fontWeight: 'bold', color: '#4ade80', textAlign: 'center' }}>Project Successful!</p>
+                                                    <div style={{ display: 'grid', gap: '10px' }}>
+                                                        <button className="btn btn-primary" onClick={() => handleClaim(p.id, DEPLOYED_ADDRESSES.TK1)}>
+                                                            Claim TK1 Funds
+                                                        </button>
+                                                        <button className="btn btn-primary" onClick={() => handleClaim(p.id, DEPLOYED_ADDRESSES.TK2)}>
+                                                            Claim TK2 Funds
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {Number(p.status) === 2 && (
+                                                <div style={{ padding: '12px', background: 'rgba(239, 68, 68, 0.1)', borderRadius: '8px', textAlign: 'center' }}>
+                                                    <p style={{ color: '#f87171', margin: 0 }}>
+                                                        Project Failed.
+                                                    </p>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
                     </div>
                 )
             )}

@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
@@ -24,13 +23,10 @@ contract Crowdfunding is Ownable {
     uint256 public projectCount;
     mapping(uint256 => ProjectInfo) public projects;
     
-    // projectId => user => token => amount
     mapping(uint256 => mapping(address => mapping(address => uint256))) public donations; 
     
-    // projectId => token => totalAmount
     mapping(uint256 => mapping(address => uint256)) public projectTokenBalances;
 
-    // projectId => user => rewardToClaim
     mapping(uint256 => mapping(address => uint256)) public pendingRewards;
 
     mapping(address => bool) public allowedTokens;
@@ -75,8 +71,6 @@ contract Crowdfunding is Ownable {
         require(msg.sender == project.owner || msg.sender == owner(), "Only owner can close");
         require(project.status == ProjectStatus.Open, "Project not open");
 
-        // "при закрытии вне диапазона проект провален" 
-        // Success only if: Min <= Total <= Max
         if (project.totalFundedValue >= project.minGoal && project.totalFundedValue <= project.maxGoal) {
             project.status = ProjectStatus.Successful;
         } else {
@@ -103,7 +97,6 @@ contract Crowdfunding is Ownable {
         projectTokenBalances[projectId][token] += amount;
         project.totalFundedValue += valueInGoalCurrency;
         
-        // Reward is pending until success
         uint256 rewardAmount = valueInGoalCurrency / 10; 
         pendingRewards[projectId][msg.sender] += rewardAmount;
 
@@ -118,7 +111,7 @@ contract Crowdfunding is Ownable {
         uint256 amount = projectTokenBalances[projectId][token];
         require(amount > 0, "No funds for this token");
         
-        projectTokenBalances[projectId][token] = 0; // Prevent re-entrancy/double claim
+        projectTokenBalances[projectId][token] = 0; 
         IERC20(token).transfer(msg.sender, amount);
         
         emit FundsClaimed(projectId, msg.sender, token, amount);

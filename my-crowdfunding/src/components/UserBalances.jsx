@@ -38,17 +38,23 @@ export default function UserBalances() {
     if (!account) return null;
 
     return (
-        <div className="card" style={{ marginBottom: '20px' }}>
-            <h3>My Balances</h3>
-            <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
+        <div className="glass-panel" style={{ padding: '20px', marginBottom: '32px' }}>
+            <h3 style={{ marginBottom: '16px', fontSize: '1.2rem', color: 'var(--text-muted)' }}>My Balances</h3>
+            <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
                 {balances.map(b => (
                     <div key={b.symbol} style={{
-                        background: '#f8fafc',
-                        padding: '10px 15px',
-                        borderRadius: '8px',
-                        border: '1px solid #e2e8f0'
+                        background: 'rgba(255, 255, 255, 0.05)',
+                        padding: '12px 20px',
+                        borderRadius: '12px',
+                        border: '1px solid rgba(255, 255, 255, 0.1)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px'
                     }}>
-                        <span style={{ fontWeight: 'bold' }}>{b.symbol}:</span> {b.balance}
+                        <span style={{ fontWeight: '700', color: 'var(--primary-neon)' }}>{b.symbol}</span>
+                        <span style={{ color: 'white', fontFamily: 'monospace', fontSize: '1.1em' }}>
+                            {parseFloat(b.balance).toFixed(2)}
+                        </span>
                     </div>
                 ))}
             </div>
