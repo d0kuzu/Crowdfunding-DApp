@@ -1,4 +1,3 @@
-// Вставьте сюда адреса из консоли Hardhat
 export const DEPLOYED_ADDRESSES = {
     CROWDFUNDING: "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
     TK1: "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
@@ -17,14 +16,26 @@ export const ERC20_ABI = [
     "function approve(address spender, uint256 amount) returns (bool)",
     "function allowance(address owner, address spender) view returns (uint256)",
     "function decimals() view returns (uint8)",
-    "function symbol() view returns (string)"
+    "function symbol() view returns (string)",
+    "function transfer(address to, uint256 amount) returns (bool)"
 ];
 
-// ABI на основе вашего контракта
+// ABI Updated for new logic
 export const CROWDFUNDING_ABI = [
-    "function createProject(string title)",
-    "function donate(uint256 projectId, address token, uint256 amount, uint256 rewardAmount)",
-    "function projects(uint256) view returns (string title, address owner, uint256 totalDonated, bool exists)",
+    "function createProject(string title, uint256 minGoal, uint256 maxGoal)",
+    "function closeProject(uint256 projectId)",
+    "function donate(uint256 projectId, address token, uint256 amount, uint256 valueInGoalCurrency)",
+    "function refund(uint256 projectId, address token)",
+    "function claimFunds(uint256 projectId, address token)",
+    "function claimReward(uint256 projectId)",
+    "function projects(uint256) view returns (string title, address owner, uint256 totalFundedValue, uint256 minGoal, uint256 maxGoal, uint8 status, bool fundsClaimed)",
     "function projectCount() view returns (uint256)",
-    "event ProjectCreated(uint256 indexed projectId, string title, address owner)"
+    "function donations(uint256 projectId, address user, address token) view returns (uint256)",
+    "function pendingRewards(uint256 projectId, address user) view returns (uint256)",
+    "event ProjectCreated(uint256 indexed projectId, string title, address owner, uint256 minGoal, uint256 maxGoal)",
+    "event ProjectClosed(uint256 indexed projectId, uint8 status)",
+    "event Donated(address indexed user, uint256 indexed projectId, address token, uint256 amount, uint256 value, uint256 potentialReward)",
+    "event Refunded(uint256 indexed projectId, address user, address token, uint256 amount)",
+    "event FundsClaimed(uint256 indexed projectId, address owner, address token, uint256 amount)",
+    "event RewardClaimed(uint256 indexed projectId, address user, uint256 amount)"
 ];

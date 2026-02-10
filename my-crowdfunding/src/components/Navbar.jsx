@@ -1,29 +1,28 @@
 import { Link } from "react-router-dom";
 import { useBlockchain } from "../context/BlockchainContext";
+import Notifications from "./Notifications";
 
 export default function Navbar() {
     const { account, connectWallet, rtBalance } = useBlockchain();
 
     return (
-        <nav style={{ display: 'flex', justifyContent: 'space-between', padding: '20px', background: '#fff', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
-            <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
-                <h2 style={{ margin: 0 }}>CrowdDApp</h2>
-                <Link to="/">Projects</Link>
-                <Link to="/create">Create Project</Link>
+        <nav style={{ padding: "10px 20px", display: "flex", justifyContent: "space-between", alignItems: "center", background: "#fff", borderBottom: "1px solid #eee" }}>
+            <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
+                <Link to="/" style={{ fontWeight: "bold", fontSize: "1.2rem", textDecoration: "none", color: "#333" }}>CrowdApp</Link>
+                <Link to="/my-projects" style={{ textDecoration: "none", color: "#555" }}>My Projects</Link>
+                <Link to="/investments" style={{ textDecoration: "none", color: "#555" }}>My Investments</Link>
+                <Link to="/create" className="btn btn-primary" style={{ padding: "5px 10px", fontSize: "0.9rem", textDecoration: "none", color: "white" }}>+ Create</Link>
             </div>
 
-            <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
                 {account ? (
                     <>
-            <span style={{ fontWeight: 'bold', color: '#10b981' }}>
-               Reward Balance: {parseFloat(rtBalance).toFixed(2)} RT
-            </span>
-                        <span style={{ background: '#f1f5f9', padding: '5px 10px', borderRadius: '4px' }}>
-              {account.slice(0, 6)}...{account.slice(-4)}
-            </span>
+                        <span style={{ fontSize: "0.9em", color: "#777" }}>{account.slice(0, 6)}...{account.slice(-4)}</span>
+                        <span style={{ fontWeight: "bold", color: "#eab308" }}>{parseFloat(rtBalance).toFixed(2)} RT</span>
+                        <Notifications />
                     </>
                 ) : (
-                    <button className="btn btn-primary" onClick={connectWallet}>Connect Wallet</button>
+                    <button onClick={connectWallet} className="btn btn-primary">Connect Wallet</button>
                 )}
             </div>
         </nav>

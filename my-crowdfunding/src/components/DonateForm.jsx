@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { ethers, parseUnits, formatUnits } from "ethers";
+import { ethers, parseUnits } from "ethers";
 import { DEPLOYED_ADDRESSES, ERC20_ABI, CROWDFUNDING_ABI, PRICES } from "../utils/constants";
 import { useBlockchain } from "../context/BlockchainContext";
 
@@ -50,17 +50,18 @@ export default function DonateForm({ projectId, onDonateSuccess }) {
             const tokenAddr = token === "TK1" ? DEPLOYED_ADDRESSES.TK1 : DEPLOYED_ADDRESSES.TK2;
             const amountWei = parseUnits(amount, 18);
 
-            // ЭКОНОМИКА: (AmountWei * Price) / 10
+            // ЭКОНОМИКА: (AmountWei * Price)
             const price = BigInt(token === "TK1" ? PRICES.TK1 : PRICES.TK2);
-            const rewardWei = (amountWei * price) / 10n;
+            const valueWei = amountWei * price;
 
-            const tx = await cf.donate(projectId, tokenAddr, amountWei, rewardWei);
+            const tx = await cf.donate(projectId, tokenAddr, amountWei, valueWei);
             await tx.wait();
 
             setAmount("");
-            updateBalance(); // Обновить баланс RT в шапке
+            updateBalance();
             if (onDonateSuccess) onDonateSuccess();
-        } catch (e) { alert(e.message); }
+            alert("Donation successful!");
+        } catch (e) { console.error(e); alert(e.reason || e.message); }
         setLoading(false);
     };
 
@@ -81,7 +82,7 @@ export default function DonateForm({ projectId, onDonateSuccess }) {
 
             {amount && (
                 <p style={{ fontSize: '0.9em', color: '#64748b' }}>
-                    Value: ${usdValue.toFixed(2)} → Reward: <strong>{rewardValue.toFixed(2)} RT</strong>
+                    Value: ${usdValue.toFixed(2)} → Potential Reward: <strong>{rewardValue.toFixed(2)} RT</strong>
                 </p>
             )}
 
