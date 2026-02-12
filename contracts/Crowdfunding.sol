@@ -18,6 +18,7 @@ contract Crowdfunding is Ownable {
          uint256 maxGoal;
          ProjectStatus status;
          bool fundsClaimed;
+         uint256 deadline;
     }
 
     uint256 public projectCount;
@@ -33,7 +34,7 @@ contract Crowdfunding is Ownable {
 
     IRewardToken public rewardToken;
 
-    event ProjectCreated(uint256 indexed projectId, string title, address owner, uint256 minGoal, uint256 maxGoal);
+    event ProjectCreated(uint256 indexed projectId, string title, address owner, uint256 minGoal, uint256 maxGoal, uint256 deadline);
     event Donated(address indexed user, uint256 indexed projectId, address token, uint256 amount, uint256 value, uint256 potentialReward);
     event ProjectClosed(uint256 indexed projectId, ProjectStatus status);
     event FundsClaimed(uint256 indexed projectId, address owner, address token, uint256 amount);
@@ -48,7 +49,7 @@ contract Crowdfunding is Ownable {
         allowedTokens[token] = allowed;
     }
 
-    function createProject(string calldata title, uint256 minGoal, uint256 maxGoal) external {
+    function createProject(string calldata title, uint256 minGoal, uint256 maxGoal, uint256 deadline) external {
         require(minGoal > 0, "Min goal must be > 0");
         require(maxGoal >= minGoal, "Max goal must be >= min goal");
 
@@ -59,10 +60,11 @@ contract Crowdfunding is Ownable {
             minGoal: minGoal,
             maxGoal: maxGoal,
             status: ProjectStatus.Open,
-            fundsClaimed: false
+            fundsClaimed: false,
+            deadline: deadline
         });
 
-        emit ProjectCreated(projectCount, title, msg.sender, minGoal, maxGoal);
+        emit ProjectCreated(projectCount, title, msg.sender, minGoal, maxGoal, deadline);
         projectCount++;
     }
 

@@ -22,18 +22,18 @@ export const ERC20_ABI = [
 
 // ABI Updated for new logic
 export const CROWDFUNDING_ABI = [
-    "function createProject(string title, uint256 minGoal, uint256 maxGoal)",
+    "function createProject(string title, uint256 minGoal, uint256 maxGoal, uint256 deadline)",
     "function closeProject(uint256 projectId)",
     "function donate(uint256 projectId, address token, uint256 amount, uint256 valueInGoalCurrency)",
     "function refund(uint256 projectId, address token)",
     "function claimFunds(uint256 projectId, address token)",
     "function claimReward(uint256 projectId)",
-    "function projects(uint256) view returns (string title, address owner, uint256 totalFundedValue, uint256 minGoal, uint256 maxGoal, uint8 status, bool fundsClaimed)",
+    "function projects(uint256) view returns (string title, address owner, uint256 totalFundedValue, uint256 minGoal, uint256 maxGoal, uint8 status, bool fundsClaimed, uint256 deadline)",
     "function projectCount() view returns (uint256)",
     "function projectTokenBalances(uint256 projectId, address token) view returns (uint256)",
     "function donations(uint256 projectId, address user, address token) view returns (uint256)",
     "function pendingRewards(uint256 projectId, address user) view returns (uint256)",
-    "event ProjectCreated(uint256 indexed projectId, string title, address owner, uint256 minGoal, uint256 maxGoal)",
+    "event ProjectCreated(uint256 indexed projectId, string title, address owner, uint256 minGoal, uint256 maxGoal, uint256 deadline)",
     "event ProjectClosed(uint256 indexed projectId, uint8 status)",
     "event Donated(address indexed user, uint256 indexed projectId, address token, uint256 amount, uint256 value, uint256 potentialReward)",
     "event Refunded(uint256 indexed projectId, address user, address token, uint256 amount)",

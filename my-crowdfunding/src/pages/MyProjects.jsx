@@ -37,7 +37,8 @@ export default function MyProjects() {
                         status: Number(p.status),
                         fundsClaimed: p.fundsClaimed,
                         tk1Balance: tk1Bal,
-                        tk2Balance: tk2Bal
+                        tk2Balance: tk2Bal,
+                        deadline: Number(p.deadline)
                     });
                 }
             }
@@ -82,7 +83,8 @@ export default function MyProjects() {
         const styles = {
             1: { bg: 'rgba(34, 197, 94, 0.2)', color: '#4ade80', text: 'Success', border: 'rgba(34, 197, 94, 0.4)' },
             2: { bg: 'rgba(239, 68, 68, 0.2)', color: '#f87171', text: 'Failed', border: 'rgba(239, 68, 68, 0.4)' },
-            0: { bg: 'rgba(59, 130, 246, 0.2)', color: '#60a5fa', text: 'Open', border: 'rgba(59, 130, 246, 0.4)' }
+            0: { bg: 'rgba(59, 130, 246, 0.2)', color: '#60a5fa', text: 'Open', border: 'rgba(59, 130, 246, 0.4)' },
+            3: { bg: 'rgba(255, 255, 255, 0.1)', color: '#94a3b8', text: 'Expired', border: 'rgba(255, 255, 255, 0.2)' }
         }[status] || { bg: 'gray', color: 'white', text: 'Unknown' };
 
         return (
@@ -119,14 +121,22 @@ export default function MyProjects() {
                             const hasTk2 = p.tk2Balance > 0n;
                             const anyFundsRemaining = hasTk1 || hasTk2;
 
+                            const now = Math.floor(Date.now() / 1000);
+                            const isExpired = p.deadline > 0 && p.deadline < now;
+                            const effectiveStatus = (p.status === 0 && isExpired) ? 3 : p.status;
+                            const deadlineDate = p.deadline > 0 ? new Date(p.deadline * 1000).toLocaleString() : "No deadline";
+
                             return (
-                                <div key={p.id} className="glass-card" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+                                <div key={p.id} className="glass-card" style={{ display: 'flex', flexDirection: 'column', height: '100%', opacity: isExpired && p.status === 0 ? 0.7 : 1 }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
                                         <span style={{ color: '#64748b', fontSize: '0.9rem', mono: true }}>#{p.id}</span>
-                                        {getStatusBadge(p.status)}
+                                        {getStatusBadge(effectiveStatus)}
                                     </div>
 
                                     <h3 style={{ fontSize: '1.5rem', marginBottom: '8px', lineHeight: '1.3' }}>{p.title}</h3>
+                                    <p style={{ color: '#64748b', fontSize: '0.8rem', marginBottom: '24px' }}>
+                                        Deadline: <span style={{ color: isExpired && p.status === 0 ? '#f87171' : '#cbd5e1' }}>{deadlineDate}</span>
+                                    </p>
 
                                     <div style={{ marginTop: 'auto' }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.9rem' }}>
@@ -162,7 +172,7 @@ export default function MyProjects() {
                                         </div>
 
                                         <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '16px', marginTop: '16px' }}>
-                                            {Number(p.status) === 0 && (
+                                            {Number(p.status) === 0 && !isExpired && (
                                                 <button
                                                     className="btn btn-secondary"
                                                     onClick={() => handleClose(p.id)}
@@ -192,10 +202,10 @@ export default function MyProjects() {
                                                 </div>
                                             )}
 
-                                            {Number(p.status) === 2 && (
-                                                <div style={{ padding: '12px', background: 'rgba(239, 68, 68, 0.1)', borderRadius: '8px', textAlign: 'center' }}>
-                                                    <p style={{ color: '#f87171', margin: 0 }}>
-                                                        Project Failed.
+                                            {Number(p.status) === 0 && isExpired && (
+                                                <div style={{ padding: '12px', background: 'rgba(255, 255, 255, 0.05)', borderRadius: '8px', textAlign: 'center' }}>
+                                                    <p style={{ color: '#94a3b8', margin: 0 }}>
+                                                        Funding Period Expired.
                                                     </p>
                                                 </div>
                                             )}

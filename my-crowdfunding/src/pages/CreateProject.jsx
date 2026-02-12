@@ -10,15 +10,27 @@ export default function CreateProject() {
     const [title, setTitle] = useState("");
     const [minGoal, setMinGoal] = useState("");
     const [maxGoal, setMaxGoal] = useState("");
+    const [deadline, setDeadline] = useState("");
     const { signer } = useBlockchain();
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
+
+    // Calculate min date for the input (current time in local format for datetime-local)
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    const minDateTime = now.toISOString().slice(0, 16);
 
     const create = async (e) => {
         e.preventDefault();
         if (!signer) return toast.error("Connect wallet first");
         if (Number(minGoal) <= 0 || Number(maxGoal) < Number(minGoal)) {
             return toast.error("Invalid goals. Min > 0 and Max >= Min");
+        }
+        if (!deadline) return toast.error("Please select a deadline");
+
+        const deadlineTimestamp = Math.floor(new Date(deadline).getTime() / 1000);
+        if (deadlineTimestamp <= Math.floor(Date.now() / 1000)) {
+            return toast.error("Deadline must be in the future");
         }
 
         setLoading(true);
@@ -28,7 +40,7 @@ export default function CreateProject() {
             const minWei = parseUnits(minGoal, 18);
             const maxWei = parseUnits(maxGoal, 18);
 
-            const tx = await cf.createProject(title, minWei, maxWei);
+            const tx = await cf.createProject(title, minWei, maxWei, deadlineTimestamp);
             const toastId = toast.loading("Creating project...");
             await tx.wait();
             toast.dismiss(toastId);
@@ -85,6 +97,29 @@ export default function CreateProject() {
                                 required
                                 style={{ fontSize: '1.1rem', padding: '16px' }}
                             />
+                        </div>
+                    </div>
+
+                    <div style={{ marginBottom: '32px' }}>
+                        <label style={{ display: 'block', marginBottom: '8px', color: '#cbd5e1' }}>Project Deadline</label>
+                        <div style={{ position: 'relative' }}>
+                            <input
+                                type="datetime-local"
+                                value={deadline}
+                                onChange={e => setDeadline(e.target.value)}
+                                min={minDateTime}
+                                required
+                                style={{ fontSize: '1.1rem', padding: '16px', paddingRight: '45px' }}
+                            />
+                            <span style={{
+                                position: 'absolute',
+                                right: '16px',
+                                top: '50%',
+                                transform: 'translateY(-50%)',
+                                pointerEvents: 'none',
+                                fontSize: '1.2rem',
+                                opacity: 0.7
+                            }}>📅</span>
                         </div>
                     </div>
 

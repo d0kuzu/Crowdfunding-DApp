@@ -22,33 +22,39 @@ body {
   color: var(--text-main);
   line-height: 1.6;
   overflow-x: hidden;
-  background-image: 
+  background-image:
     radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
     radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.15) 0px, transparent 50%);
   background-attachment: fixed;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
+
 ::-webkit-scrollbar-track {
   background: var(--bg-darker);
 }
+
 ::-webkit-scrollbar-thumb {
   background: var(--glass-border);
   border-radius: 4px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-muted);
 }
 
-.container { 
-  max-width: 1200px; /* Wider container for modern feel */
-  margin: 0 auto; 
-  padding: 20px; 
+.container {
+  max-width: 1200px;
+  /* Wider container for modern feel */
+  margin: 0 auto;
+  padding: 20px;
 }
 
 /* Glassmorphism Utilities */
@@ -72,12 +78,17 @@ body {
 
 .glass-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
   border-color: var(--primary-neon);
 }
 
 /* Typography & Headings */
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   margin-top: 0;
   color: white;
   font-weight: 700;
@@ -85,12 +96,12 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* Buttons */
-.btn { 
-  padding: 10px 24px; 
-  border-radius: 8px; 
-  border: none; 
-  cursor: pointer; 
-  font-weight: 600; 
+.btn {
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
   font-size: 0.95rem;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   display: inline-flex;
@@ -99,9 +110,9 @@ h1, h2, h3, h4, h5, h6 {
   gap: 8px;
 }
 
-.btn-primary { 
+.btn-primary {
   background: linear-gradient(135deg, var(--primary-neon), var(--accent-neon));
-  color: white; 
+  color: white;
   box-shadow: 0 4px 15px var(--primary-glow);
 }
 
@@ -111,9 +122,9 @@ h1, h2, h3, h4, h5, h6 {
   transform: translateY(-1px);
 }
 
-.btn-secondary { 
+.btn-secondary {
   background: rgba(255, 255, 255, 0.05);
-  color: var(--text-main); 
+  color: var(--text-main);
   border: 1px solid var(--glass-border);
 }
 
@@ -123,12 +134,14 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* Inputs */
-input, select, textarea { 
-  padding: 12px 16px; 
+input,
+select,
+textarea {
+  padding: 12px 16px;
   background: rgba(15, 23, 42, 0.6);
   border: 1px solid var(--glass-border);
-  border-radius: 8px; 
-  width: 100%; 
+  border-radius: 8px;
+  width: 100%;
   color: white;
   font-family: inherit;
   font-size: 1rem;
@@ -136,11 +149,34 @@ input, select, textarea {
   transition: all 0.2s ease;
 }
 
-input:focus, select:focus, textarea:focus {
+input:focus,
+select:focus,
+textarea:focus {
   outline: none;
   border-color: var(--primary-neon);
   box-shadow: 0 0 0 2px var(--primary-glow);
   background: rgba(15, 23, 42, 0.8);
+}
+
+/* Specific styling for date/time inputs to make them look premium */
+input[type="datetime-local"] {
+  position: relative;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  background: transparent;
+  bottom: 0;
+  color: transparent;
+  cursor: pointer;
+  height: auto;
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: auto;
+  z-index: 1;
 }
 
 label {
@@ -153,14 +189,29 @@ label {
 
 /* Animations */
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes glow {
-  0% { box-shadow: 0 0 5px var(--primary-glow); }
-  50% { box-shadow: 0 0 20px var(--primary-glow), 0 0 10px var(--accent-neon); }
-  100% { box-shadow: 0 0 5px var(--primary-glow); }
+  0% {
+    box-shadow: 0 0 5px var(--primary-glow);
+  }
+
+  50% {
+    box-shadow: 0 0 20px var(--primary-glow), 0 0 10px var(--accent-neon);
+  }
+
+  100% {
+    box-shadow: 0 0 5px var(--primary-glow);
+  }
 }
 
 .animate-fade-in {
