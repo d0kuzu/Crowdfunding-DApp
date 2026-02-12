@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { ethers, formatUnits } from "ethers";
 import { DEPLOYED_ADDRESSES, CROWDFUNDING_ABI } from "../utils/constants";
 import { useBlockchain } from "../context/BlockchainContext";
@@ -118,7 +119,9 @@ export default function Home() {
             {!loading && projects.length === 0 && (
                 <div className="glass-panel" style={{ textAlign: 'center', padding: '60px' }}>
                     <p style={{ fontSize: '1.2rem', color: '#94a3b8' }}>No projects have been created yet.</p>
-                    <button className="btn btn-primary" style={{ marginTop: '20px' }}>Be the First</button>
+                    <Link to="/create" className="btn btn-primary" style={{ marginTop: '20px', display: 'inline-block', textDecoration: 'none' }}>
+                        Be the First
+                    </Link>
                 </div>
             )}
 
@@ -147,8 +150,8 @@ export default function Home() {
 
                             <div style={{ marginTop: 'auto' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.9rem' }}>
-                                    <span style={{ color: '#fff' }}>{raised.toFixed(2)} RT</span>
-                                    <span style={{ color: '#94a3b8' }}>Goal: {max.toFixed(2)} RT</span>
+                                    <span style={{ color: '#fff' }}>${raised.toFixed(2)}</span>
+                                    <span style={{ color: '#94a3b8' }}>Goal: ${max.toFixed(2)}</span>
                                 </div>
 
                                 <div style={{

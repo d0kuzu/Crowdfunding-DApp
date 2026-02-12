@@ -30,6 +30,7 @@ export const CROWDFUNDING_ABI = [
     "function claimReward(uint256 projectId)",
     "function projects(uint256) view returns (string title, address owner, uint256 totalFundedValue, uint256 minGoal, uint256 maxGoal, uint8 status, bool fundsClaimed)",
     "function projectCount() view returns (uint256)",
+    "function projectTokenBalances(uint256 projectId, address token) view returns (uint256)",
     "function donations(uint256 projectId, address user, address token) view returns (uint256)",
     "function pendingRewards(uint256 projectId, address user) view returns (uint256)",
     "event ProjectCreated(uint256 indexed projectId, string title, address owner, uint256 minGoal, uint256 maxGoal)",

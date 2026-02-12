@@ -71,7 +71,7 @@ contract Crowdfunding is Ownable {
         require(msg.sender == project.owner || msg.sender == owner(), "Only owner can close");
         require(project.status == ProjectStatus.Open, "Project not open");
 
-        if (project.totalFundedValue >= project.minGoal && project.totalFundedValue <= project.maxGoal) {
+        if (project.totalFundedValue >= project.minGoal) {
             project.status = ProjectStatus.Successful;
         } else {
             project.status = ProjectStatus.Failed;

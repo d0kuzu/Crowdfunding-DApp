@@ -128,8 +128,8 @@ export default function MyInvestments() {
 
                                     <div style={{ marginTop: 'auto' }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.9rem' }}>
-                                            <span style={{ color: '#fff' }}>{raised.toFixed(2)} RT</span>
-                                            <span style={{ color: '#94a3b8' }}>Goal: {max.toFixed(2)} RT</span>
+                                            <span style={{ color: '#fff' }}>${raised.toFixed(2)}</span>
+                                            <span style={{ color: '#94a3b8' }}>Goal: ${max.toFixed(2)}</span>
                                         </div>
 
                                         <div style={{

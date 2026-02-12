@@ -19,7 +19,14 @@ export default function MyProjects() {
             for (let i = 0; i < count; i++) {
                 const p = await cf.projects(i);
                 if (p.owner.toLowerCase() === account.toLowerCase()) {
-                    // Explicit mapping to avoid spread issues with Ethers Result
+                    let tk1Bal = 0n;
+                    let tk2Bal = 0n;
+
+                    if (Number(p.status) === 1) { // Successful
+                        tk1Bal = await cf.projectTokenBalances(i, DEPLOYED_ADDRESSES.TK1);
+                        tk2Bal = await cf.projectTokenBalances(i, DEPLOYED_ADDRESSES.TK2);
+                    }
+
                     myProjs.push({
                         id: i,
                         title: p.title,
@@ -28,7 +35,9 @@ export default function MyProjects() {
                         minGoal: p.minGoal,
                         maxGoal: p.maxGoal,
                         status: Number(p.status),
-                        fundsClaimed: p.fundsClaimed
+                        fundsClaimed: p.fundsClaimed,
+                        tk1Balance: tk1Bal,
+                        tk2Balance: tk2Bal
                     });
                 }
             }
@@ -106,6 +115,10 @@ export default function MyProjects() {
                             const max = parseFloat(formatUnits(p.maxGoal, 18));
                             const progress = Math.min((raised / max) * 100, 100);
 
+                            const hasTk1 = p.tk1Balance > 0n;
+                            const hasTk2 = p.tk2Balance > 0n;
+                            const anyFundsRemaining = hasTk1 || hasTk2;
+
                             return (
                                 <div key={p.id} className="glass-card" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
@@ -117,8 +130,8 @@ export default function MyProjects() {
 
                                     <div style={{ marginTop: 'auto' }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.9rem' }}>
-                                            <span style={{ color: '#fff' }}>{raised.toFixed(2)} RT</span>
-                                            <span style={{ color: '#94a3b8' }}>Goal: {max.toFixed(2)} RT</span>
+                                            <span style={{ color: '#fff' }}>${raised.toFixed(2)}</span>
+                                            <span style={{ color: '#94a3b8' }}>Goal: ${max.toFixed(2)}</span>
                                         </div>
 
                                         <div style={{
@@ -155,20 +168,26 @@ export default function MyProjects() {
                                                     onClick={() => handleClose(p.id)}
                                                     style={{ width: '100%' }}
                                                 >
-                                                    Close Project Early
+                                                    {p.totalFundedValue >= p.minGoal ? "Close Project" : "Close Project Early"}
                                                 </button>
                                             )}
 
                                             {Number(p.status) === 1 && (
                                                 <div style={{ background: 'rgba(34, 197, 94, 0.1)', padding: '16px', borderRadius: '8px', border: '1px solid rgba(34, 197, 94, 0.2)' }}>
-                                                    <p style={{ margin: '0 0 12px 0', fontWeight: 'bold', color: '#4ade80', textAlign: 'center' }}>Project Successful!</p>
+                                                    <p style={{ margin: '0 0 12px 0', fontWeight: 'bold', color: '#4ade80', textAlign: 'center' }}>
+                                                        {anyFundsRemaining ? "Project Successful!" : "All Funds Claimed!"}
+                                                    </p>
                                                     <div style={{ display: 'grid', gap: '10px' }}>
-                                                        <button className="btn btn-primary" onClick={() => handleClaim(p.id, DEPLOYED_ADDRESSES.TK1)}>
-                                                            Claim TK1 Funds
-                                                        </button>
-                                                        <button className="btn btn-primary" onClick={() => handleClaim(p.id, DEPLOYED_ADDRESSES.TK2)}>
-                                                            Claim TK2 Funds
-                                                        </button>
+                                                        {hasTk1 && (
+                                                            <button className="btn btn-primary" onClick={() => handleClaim(p.id, DEPLOYED_ADDRESSES.TK1)}>
+                                                                Claim TK1 Funds ({formatUnits(p.tk1Balance, 18)})
+                                                            </button>
+                                                        )}
+                                                        {hasTk2 && (
+                                                            <button className="btn btn-primary" onClick={() => handleClaim(p.id, DEPLOYED_ADDRESSES.TK2)}>
+                                                                Claim TK2 Funds ({formatUnits(p.tk2Balance, 18)})
+                                                            </button>
+                                                        )}
                                                     </div>
                                                 </div>
                                             )}
